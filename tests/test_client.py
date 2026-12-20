@@ -10,6 +10,7 @@ from custom_components.keywe.errors import (
     KeyWeCommandError,
     KeyWeConnectionError,
 )
+from custom_components.keywe.protocol import CMD_DOOR_MODE
 
 from .fake_lock import EKEY, MAC, FakeLock
 
@@ -48,6 +49,17 @@ async def test_unlock_then_lock() -> None:
     with patcher:
         assert (await client.async_unlock(DEVICE)).locked is False
         assert (await client.async_lock(DEVICE)).locked is True
+
+
+async def test_only_status_checks_mode() -> None:
+    fake = FakeLock()
+    client, patcher = _client(fake)
+    with patcher:
+        await client.async_unlock(DEVICE)
+        await client.async_lock(DEVICE)
+        assert CMD_DOOR_MODE not in fake.commands
+        await client.async_status(DEVICE)
+    assert CMD_DOOR_MODE in fake.commands
 
 
 async def test_unlock_rejected() -> None:

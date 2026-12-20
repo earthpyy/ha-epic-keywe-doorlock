@@ -106,11 +106,14 @@ class _Session:
         if not decrypt(self._door_key, await self._recv()).startswith(b"START"):
             raise KeyWeConnectionError("Handshake failed: no START from the lock")
 
-    async def authenticate(self, ekey: bytes) -> None:
-        """Check the lock is in control mode, then verify the eKey."""
+    async def check_mode(self) -> None:
+        """Check the lock is in control mode."""
         mode = await self.request(cmd_door_mode(self._seq.next()))
         if mode[5] != _MODE_CONTROL:
             raise KeyWeAuthError("The lock is in registration mode")
+
+    async def authenticate(self, ekey: bytes) -> None:
+        """Verify the eKey."""
         verify = await self._request_or_silence(cmd_ekey_verify(self._seq.next(), ekey))
         if verify is None or verify[5] != _RESULT_SUCCESS:
             raise KeyWeAuthError("The lock rejected the eKey")
@@ -156,7 +159,11 @@ class KeyWeClient:
         self._lock = asyncio.Lock()
 
     async def _run[T](
-        self, device: BLEDevice, action: Callable[[_Session], Awaitable[T]]
+        self,
+        device: BLEDevice,
+        action: Callable[[_Session], Awaitable[T]],
+        *,
+        check_mode: bool = False,
     ) -> T:
         async with self._lock:
             try:
@@ -172,6 +179,9 @@ class KeyWeClient:
             try:
                 await client.start_notify(NOTIFY_UUID, session.on_notify)
                 await session.handshake()
+                # Lock/unlock skip this round trip to act sooner.
+                if check_mode:
+                    await session.check_mode()
                 await session.authenticate(self._ekey)
                 result = await action(session)
             except BleakError as err:
@@ -184,7 +194,7 @@ class KeyWeClient:
 
     async def async_status(self, device: BLEDevice) -> KeyWeStatus:
         """Connect and read the lock status (also validates the eKey)."""
-        return await self._run(device, _Session.status)
+        return await self._run(device, _Session.status, check_mode=True)
 
     async def async_unlock(self, device: BLEDevice) -> KeyWeStatus:
         """Unlock, then return the fresh status from the same session."""

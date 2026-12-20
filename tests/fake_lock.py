@@ -35,6 +35,7 @@ class FakeLock:
         self.low_battery = False
         self.unlock_result = 1
         self.lock_result = 1
+        self.commands: list[int] = []
         self.disconnect_received = False
         self.disconnected = False
         self._callback = None
@@ -76,6 +77,7 @@ class FakeLock:
 
     def _command(self, plain: bytes) -> None:
         cmd = plain[4]
+        self.commands.append(cmd)
         if cmd == 0x10:
             self._notify(
                 encrypt(self._door_key, _reply(cmd, {5: 1 if self.control_mode else 0}))
