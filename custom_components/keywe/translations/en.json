@@ -42,7 +42,8 @@
       "init": {
         "title": "KeyWe options",
         "data": {
-          "scan_interval": "Status poll interval (minutes)"
+          "scan_interval": "Status poll interval (minutes)",
+          "auto_lock_delay": "Re-check after unlock (seconds, 0 to disable)"
         }
       }
     }

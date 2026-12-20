@@ -24,10 +24,13 @@ from homeassistant.helpers.selector import (
 
 from .client import KeyWeClient
 from .const import (
+    CONF_AUTO_LOCK_DELAY,
     CONF_EKEY,
     CONF_SCAN_INTERVAL,
+    DEFAULT_AUTO_LOCK_DELAY,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    MAX_AUTO_LOCK_DELAY,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
     NAME_PREFIX,
@@ -111,7 +114,16 @@ class KeyWeConfigFlow(ConfigFlow, domain=DOMAIN):
                 {
                     vol.Required(CONF_ADDRESS): vol.In(
                         {a: i.name for a, i in self._discovered.items()}
-                    )
+                    ),
+                    vol.Required(CONF_AUTO_LOCK_DELAY, default=delay): NumberSelector(
+                        NumberSelectorConfig(
+                            min=0,
+                            max=MAX_AUTO_LOCK_DELAY,
+                            step=1,
+                            unit_of_measurement="s",
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
                 }
             ),
         )
@@ -202,6 +214,9 @@ class KeyWeOptionsFlow(OptionsFlow):
             return self.async_create_entry(data=user_input)
         current = self.config_entry.options.get(
             CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
+        )
+        delay = self.config_entry.options.get(
+            CONF_AUTO_LOCK_DELAY, DEFAULT_AUTO_LOCK_DELAY
         )
         return self.async_show_form(
             step_id="init",

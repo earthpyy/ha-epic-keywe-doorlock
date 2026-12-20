@@ -21,6 +21,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: KeyWeConfigEntry) -> boo
     coordinator = KeyWeCoordinator(hass, entry, client, entry.data[CONF_ADDRESS])
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    entry.async_on_unload(coordinator.async_shutdown_recheck)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
