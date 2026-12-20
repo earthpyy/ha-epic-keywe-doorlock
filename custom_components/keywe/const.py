@@ -1,0 +1,19 @@
+"""Constants for the KeyWe Door Lock integration."""
+
+DOMAIN = "keywe"
+
+NAME_PREFIX = "KeyWe_"
+
+SERVICE_UUID = "50910001-c567-11e5-8822-0002a5d5c51b"
+WRITE_UUID = "50910002-c567-11e5-8822-0002a5d5c51b"
+NOTIFY_UUID = "50910003-c567-11e5-8822-0002a5d5c51b"
+
+CONF_EKEY = "ekey"
+CONF_SCAN_INTERVAL = "scan_interval"
+
+DEFAULT_SCAN_INTERVAL = 5  # minutes
+MIN_SCAN_INTERVAL = 1
+MAX_SCAN_INTERVAL = 60
+
+PACKET_TIMEOUT = 10.0  # seconds to wait for each lock reply
+CONNECT_ATTEMPTS = 2

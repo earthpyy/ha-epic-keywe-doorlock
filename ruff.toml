@@ -1,0 +1,24 @@
+target-version = "py314"
+line-length = 88
+
+[lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "UP",       # pyupgrade
+    "B",        # bugbear
+    "ASYNC",    # async pitfalls
+    "C4",       # comprehensions
+    "SIM",      # simplify
+    "RUF",      # ruff-specific
+    "PT",       # pytest style
+    "S",        # bandit
+    "TID",      # tidy imports
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[lint.isort]
+known-first-party = ["custom_components"]

@@ -1,0 +1,25 @@
+{
+  "domain": "keywe",
+  "name": "KeyWe Door Lock",
+  "bluetooth": [
+    {
+      "local_name": "KeyWe_*",
+      "connectable": true
+    },
+    {
+      "service_uuid": "50910001-c567-11e5-8822-0002a5d5c51b",
+      "connectable": true
+    }
+  ],
+  "categories": ["security_safety.locks_access"],
+  "codeowners": ["@earthpyy"],
+  "config_flow": true,
+  "connectivity": ["bluetooth"],
+  "dependencies": ["bluetooth_adapters"],
+  "documentation": "https://github.com/earthpyy/ha-epic-keywe-doorlock",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/earthpyy/ha-epic-keywe-doorlock/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

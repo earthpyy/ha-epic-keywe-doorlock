@@ -1,0 +1,50 @@
+{
+  "title": "KeyWe Door Lock",
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Choose a lock",
+        "description": "Select the KeyWe lock to set up.",
+        "data": {
+          "address": "Lock"
+        }
+      },
+      "ekey": {
+        "title": "Enter the eKey",
+        "description": "Enter the 12-character hex eKey for {name}.",
+        "data": {
+          "ekey": "eKey"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-enter the eKey",
+        "description": "The lock {name} rejected the stored eKey. Enter the current 12-character hex eKey.",
+        "data": {
+          "ekey": "eKey"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the lock. Make sure it is in Bluetooth range.",
+      "invalid_auth": "The lock rejected this eKey, or it is in registration mode.",
+      "invalid_ekey_format": "The eKey must be 12 hex characters (6 bytes)."
+    },
+    "abort": {
+      "already_configured": "This lock is already configured.",
+      "no_devices_found": "No unconfigured KeyWe locks were found nearby.",
+      "not_supported": "This device is not a supported KeyWe lock.",
+      "reauth_successful": "The eKey was updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "KeyWe options",
+        "data": {
+          "scan_interval": "Status poll interval (minutes)"
+        }
+      }
+    }
+  }
+}
