@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.lock import LockEntity
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -37,16 +37,33 @@ class KeyWeLock(KeyWeEntity, LockEntity):
         """Return true if the bolt is locked."""
         return self.coordinator.data.locked
 
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Clear the transitional state once fresh data arrives."""
+        self._attr_is_locking = False
+        self._attr_is_unlocking = False
+        super()._handle_coordinator_update()
+
     async def async_lock(self, **kwargs: Any) -> None:
         """Lock the door."""
+        self._attr_is_locking = True
+        self.async_write_ha_state()
         try:
             await self.coordinator.async_lock()
         except KeyWeError as err:
             raise HomeAssistantError(f"Failed to lock: {err}") from err
+        finally:
+            self._attr_is_locking = False
+            self.async_write_ha_state()
 
     async def async_unlock(self, **kwargs: Any) -> None:
         """Unlock the door."""
+        self._attr_is_unlocking = True
+        self.async_write_ha_state()
         try:
             await self.coordinator.async_unlock()
         except KeyWeError as err:
             raise HomeAssistantError(f"Failed to unlock: {err}") from err
+        finally:
+            self._attr_is_unlocking = False
+            self.async_write_ha_state()

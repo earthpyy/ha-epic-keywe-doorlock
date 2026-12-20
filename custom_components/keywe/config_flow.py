@@ -115,15 +115,6 @@ class KeyWeConfigFlow(ConfigFlow, domain=DOMAIN):
                     vol.Required(CONF_ADDRESS): vol.In(
                         {a: i.name for a, i in self._discovered.items()}
                     ),
-                    vol.Required(CONF_AUTO_LOCK_DELAY, default=delay): NumberSelector(
-                        NumberSelectorConfig(
-                            min=0,
-                            max=MAX_AUTO_LOCK_DELAY,
-                            step=1,
-                            unit_of_measurement="s",
-                            mode=NumberSelectorMode.BOX,
-                        )
-                    ),
                 }
             ),
         )
@@ -230,7 +221,16 @@ class KeyWeOptionsFlow(OptionsFlow):
                             unit_of_measurement="min",
                             mode=NumberSelectorMode.BOX,
                         )
-                    )
+                    ),
+                    vol.Required(CONF_AUTO_LOCK_DELAY, default=delay): NumberSelector(
+                        NumberSelectorConfig(
+                            min=0,
+                            max=MAX_AUTO_LOCK_DELAY,
+                            step=1,
+                            unit_of_measurement="s",
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
                 }
             ),
         )
