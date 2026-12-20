@@ -1,6 +1,6 @@
-# KeyWe Door Lock for Home Assistant
+# EPIC KeyWe Door Lock for Home Assistant
 
-<img src="https://raw.githubusercontent.com/earthpyy/ha-epic-keywe-doorlock/main/custom_components/keywe/brand/icon.png" alt="KeyWe Door Lock icon" width="128">
+<img src="https://raw.githubusercontent.com/earthpyy/ha-epic-keywe-doorlock/main/custom_components/keywe/brand/icon.png" alt="EPIC KeyWe Door Lock icon" width="128">
 
 Control a KeyWe (Guardtec) Bluetooth smart lock from Home Assistant, fully offline. The vendor's cloud shut down in December 2023; this integration speaks the lock's publicly documented BLE protocol directly.
 

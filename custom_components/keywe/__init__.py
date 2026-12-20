@@ -1,4 +1,4 @@
-"""The KeyWe Door Lock integration."""
+"""The EPIC KeyWe Door Lock integration."""
 
 from __future__ import annotations
 

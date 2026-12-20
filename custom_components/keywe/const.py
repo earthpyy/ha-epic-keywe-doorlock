@@ -1,4 +1,4 @@
-"""Constants for the KeyWe Door Lock integration."""
+"""Constants for the EPIC KeyWe Door Lock integration."""
 
 DOMAIN = "keywe"
 

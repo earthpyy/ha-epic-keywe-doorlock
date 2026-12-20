@@ -1,4 +1,4 @@
-"""Config flow for the KeyWe Door Lock integration."""
+"""Config flow for the EPIC KeyWe Door Lock integration."""
 
 from __future__ import annotations
 
