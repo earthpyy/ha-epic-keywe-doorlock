@@ -34,6 +34,7 @@ class FakeLock:
         self.opened = False
         self.low_battery = False
         self.unlock_result = 1
+        self.lock_result = 1
         self.disconnect_received = False
         self.disconnected = False
         self._callback = None
@@ -98,10 +99,12 @@ class FakeLock:
                 )
             )
         elif cmd == 0x03:
-            self.locked = False
+            if self.unlock_result == 1:
+                self.locked = False
             self._notify(encrypt(self._door_key, _reply(cmd, {10: self.unlock_result})))
         elif cmd == 0x04:
-            self.locked = True
-            self._notify(encrypt(self._door_key, _reply(cmd, {9: 1})))
+            if self.lock_result == 1:
+                self.locked = True
+            self._notify(encrypt(self._door_key, _reply(cmd, {9: self.lock_result})))
         elif cmd == 0x12:
             self.disconnect_received = True

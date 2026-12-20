@@ -190,7 +190,14 @@ class KeyWeClient:
         """Unlock, then return the fresh status from the same session."""
 
         async def action(session: _Session) -> KeyWeStatus:
-            await session.unlock()
+            try:
+                await session.unlock()
+            except KeyWeCommandError:
+                # Already unlocked (HA state was stale): just report the real state.
+                status = await session.status()
+                if status.locked:
+                    raise
+                return status
             return await session.status()
 
         return await self._run(device, action)
@@ -199,7 +206,14 @@ class KeyWeClient:
         """Lock, then return the fresh status from the same session."""
 
         async def action(session: _Session) -> KeyWeStatus:
-            await session.lock()
+            try:
+                await session.lock()
+            except KeyWeCommandError:
+                # Already locked (HA state was stale): just report the real state.
+                status = await session.status()
+                if not status.locked:
+                    raise
+                return status
             return await session.status()
 
         return await self._run(device, action)

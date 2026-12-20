@@ -59,6 +59,24 @@ async def test_unlock_rejected() -> None:
     assert fake.disconnected
 
 
+async def test_unlock_when_already_unlocked_reports_state() -> None:
+    fake = FakeLock()
+    fake.locked = False
+    fake.unlock_result = 2
+    client, patcher = _client(fake)
+    with patcher:
+        assert (await client.async_unlock(DEVICE)).locked is False
+    assert fake.disconnected
+
+
+async def test_lock_when_already_locked_reports_state() -> None:
+    fake = FakeLock()
+    client, patcher = _client(fake)
+    fake.lock_result = 2
+    with patcher:
+        assert (await client.async_lock(DEVICE)).locked is True
+
+
 async def test_wrong_ekey_is_auth_error() -> None:
     fake = FakeLock()
     client, patcher = _client(fake, ekey=b"\x00" * 6)
