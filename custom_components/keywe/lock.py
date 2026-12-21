@@ -4,14 +4,21 @@ from __future__ import annotations
 
 from typing import Any
 
+import voluptuous as vol
 from homeassistant.components.lock import LockEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_platform
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import KeyWeConfigEntry, KeyWeCoordinator
 from .entity import KeyWeEntity
 from .errors import KeyWeError
+
+SERVICE_SET_OTP = "set_otp"
+SERVICE_CLEAR_OTP = "clear_otp"
+ATTR_CODE = "code"
 
 
 async def async_setup_entry(
@@ -21,6 +28,14 @@ async def async_setup_entry(
 ) -> None:
     """Add the lock entity."""
     async_add_entities([KeyWeLock(entry.runtime_data)])
+
+    platform = entity_platform.async_get_current_platform()
+    platform.async_register_entity_service(
+        SERVICE_SET_OTP,
+        {vol.Required(ATTR_CODE): vol.All(cv.string, vol.Match(r"^\d{4}$"))},
+        "async_set_otp",
+    )
+    platform.async_register_entity_service(SERVICE_CLEAR_OTP, None, "async_clear_otp")
 
 
 class KeyWeLock(KeyWeEntity, LockEntity):
@@ -67,3 +82,17 @@ class KeyWeLock(KeyWeEntity, LockEntity):
         finally:
             self._attr_is_unlocking = False
             self.async_write_ha_state()
+
+    async def async_set_otp(self, code: str) -> None:
+        """Arm a one-time keypad code."""
+        try:
+            await self.coordinator.async_set_otp(code)
+        except KeyWeError as err:
+            raise HomeAssistantError(f"Failed to set the OTP: {err}") from err
+
+    async def async_clear_otp(self) -> None:
+        """Disarm the one-time keypad code."""
+        try:
+            await self.coordinator.async_clear_otp()
+        except KeyWeError as err:
+            raise HomeAssistantError(f"Failed to clear the OTP: {err}") from err

@@ -80,6 +80,14 @@ class KeyWeCoordinator(DataUpdateCoordinator[KeyWeStatus]):
         self.async_set_updated_data(status)
         self._schedule_recheck()
 
+    async def async_set_otp(self, code: str) -> None:
+        """Arm a one-time keypad code."""
+        await self.client.async_set_otp(self._ble_device(), code)
+
+    async def async_clear_otp(self) -> None:
+        """Disarm the one-time keypad code."""
+        await self.client.async_clear_otp(self._ble_device())
+
     @callback
     def _schedule_recheck(self) -> None:
         """Re-read the status once the lock should have auto-locked."""

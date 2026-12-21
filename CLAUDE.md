@@ -13,13 +13,13 @@ uvx ruff check .
 uvx ruff format --check .   # drop --check to apply formatting
 uv run --no-project --python 3.14 \
   --with pytest-homeassistant-custom-component \
-  --with bleak --with bleak-retry-connector --with habluetooth \
+  --with bleak --with bleak-retry-connector --with habluetooth==7.1.2 \
   --with bluetooth-adapters --with bluetooth-auto-recovery --with bluetooth-data-tools \
   --with aiousbwatcher --with serialx \
   pytest -q
 ```
 
-There is no project venv or dependency file; `uv` builds a cached environment. The extra packages are requirements of Home Assistant's own `bluetooth` and `usb` components, which the integration imports. If a Home Assistant update causes a `ModuleNotFoundError`, look in those components' `manifest.json` for the missing package.
+There is no project venv or dependency file; `uv` builds a cached environment. The extra packages are requirements of Home Assistant's own `bluetooth` and `usb` components, which the integration imports. If a Home Assistant update causes a `ModuleNotFoundError`, look in those components' `manifest.json` for the missing package. Keep `habluetooth` pinned to the version in the `bluetooth` component's `manifest.json`: a newer one breaks the plugin's fixtures with an `AttributeError` on `habluetooth.util.recover_adapter`.
 
 To run a single test, replace `pytest -q` with e.g. `pytest tests/test_client.py::test_status`.
 

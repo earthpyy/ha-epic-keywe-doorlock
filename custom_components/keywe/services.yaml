@@ -1,0 +1,17 @@
+set_otp:
+  target:
+    entity:
+      integration: keywe
+      domain: lock
+  fields:
+    code:
+      required: true
+      example: "1234"
+      selector:
+        text:
+
+clear_otp:
+  target:
+    entity:
+      integration: keywe
+      domain: lock

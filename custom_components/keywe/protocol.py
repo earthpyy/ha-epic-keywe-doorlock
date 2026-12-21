@@ -6,6 +6,7 @@ All payloads are AES-128-ECB over 16-byte blocks.
 
 from __future__ import annotations
 
+import re
 import struct
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -20,6 +21,8 @@ WELCOME = b"Welcome" + b"\x00" * 9
 CMD_DOOR_STATUS = 0x02
 CMD_DOOR_OPEN = 0x03
 CMD_DOOR_CLOSE = 0x04
+CMD_OTP_SET = 0x05
+CMD_OTP_CLEAR = 0x06
 CMD_DOOR_MODE = 0x10
 CMD_DISCONNECT = 0x12
 CMD_EKEY_VERIFY = 0x30
@@ -148,3 +151,17 @@ def cmd_unlock(seq: bytes, duration: int = 0) -> bytes:
 def cmd_lock(seq: bytes) -> bytes:
     """Close (lock) the door."""
     return cmd_packet(seq, CMD_DOOR_CLOSE, b"\x00")
+
+
+def cmd_otp_set(seq: bytes, code: str) -> bytes:
+    """Arm a one-time keypad code: 4 digits, each pair packed as one hex byte."""
+    if not re.fullmatch(r"\d{4}", code):
+        raise ValueError("OTP must be exactly 4 digits")
+    b1, b2 = int(code[:2], 16), int(code[2:], 16)
+    checksum = (b1 + b2 + 0x0A) & 0xFF
+    return cmd_packet(seq, CMD_OTP_SET, bytes([b1, b2, 0, 0, checksum]))
+
+
+def cmd_otp_clear(seq: bytes) -> bytes:
+    """Disarm the one-time keypad code."""
+    return cmd_packet(seq, CMD_OTP_CLEAR, b"\x00\x00\x00\x00\x0b")

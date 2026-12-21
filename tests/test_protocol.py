@@ -9,6 +9,8 @@ from custom_components.keywe.protocol import (
     cmd_door_status,
     cmd_ekey_verify,
     cmd_lock,
+    cmd_otp_clear,
+    cmd_otp_set,
     cmd_unlock,
     decrypt,
     encrypt,
@@ -77,3 +79,27 @@ def test_ekey_verify_checksum() -> None:
 def test_ekey_verify_length() -> None:
     with pytest.raises(ValueError, match="6 bytes"):
         cmd_ekey_verify(SEQ, b"\x00" * 5)
+
+
+def test_otp_set_packet() -> None:
+    packet = cmd_otp_set(b"\x00\x01", "1234")
+    assert packet.hex() == "0001020505123400005003" + "00" * 5
+
+
+def test_otp_set_overflow_checksum() -> None:
+    assert cmd_otp_set(b"\x00\x01", "9999")[9] == 0x3C
+
+
+def test_otp_set_leading_zeros() -> None:
+    assert cmd_otp_set(b"\x00\x01", "0042")[5:10].hex() == "004200004c"
+
+
+@pytest.mark.parametrize("code", ["123", "12345", "12ab", ""])
+def test_otp_set_rejects_bad_codes(code: str) -> None:
+    with pytest.raises(ValueError, match="4 digits"):
+        cmd_otp_set(b"\x00\x01", code)
+
+
+def test_otp_clear_packet() -> None:
+    packet = cmd_otp_clear(b"\x00\x01")
+    assert packet.hex() == "0001020506000000000b03" + "00" * 5

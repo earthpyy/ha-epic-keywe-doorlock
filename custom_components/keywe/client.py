@@ -28,6 +28,8 @@ from .protocol import (
     cmd_door_status,
     cmd_ekey_verify,
     cmd_lock,
+    cmd_otp_clear,
+    cmd_otp_set,
     cmd_unlock,
     decrypt,
     encrypt,
@@ -141,6 +143,18 @@ class _Session:
         if resp[9] != _RESULT_SUCCESS:
             raise KeyWeCommandError(f"Lock failed (result {resp[9]})")
 
+    async def set_otp(self, code: str) -> None:
+        """Send ``otpSet``."""
+        resp = await self.request(cmd_otp_set(self._seq.next(), code))
+        if resp[11] != _RESULT_SUCCESS:
+            raise KeyWeCommandError(f"Setting the OTP failed (result {resp[11]})")
+
+    async def clear_otp(self) -> None:
+        """Send ``otpClear``."""
+        resp = await self.request(cmd_otp_clear(self._seq.next()))
+        if resp[9] != _RESULT_SUCCESS:
+            raise KeyWeCommandError(f"Clearing the OTP failed (result {resp[9]})")
+
     async def disconnect(self) -> None:
         """Tell the lock we are leaving; failures are irrelevant."""
         try:
@@ -227,3 +241,11 @@ class KeyWeClient:
             return await session.status()
 
         return await self._run(device, action)
+
+    async def async_set_otp(self, device: BLEDevice, code: str) -> None:
+        """Arm a one-time keypad code."""
+        await self._run(device, lambda session: session.set_otp(code))
+
+    async def async_clear_otp(self, device: BLEDevice) -> None:
+        """Disarm the one-time keypad code."""
+        await self._run(device, _Session.clear_otp)

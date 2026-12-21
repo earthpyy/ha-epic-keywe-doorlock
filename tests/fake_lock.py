@@ -35,6 +35,8 @@ class FakeLock:
         self.low_battery = False
         self.unlock_result = 1
         self.lock_result = 1
+        self.otp: str | None = None
+        self.otp_result = 1
         self.commands: list[int] = []
         self.disconnect_received = False
         self.disconnected = False
@@ -108,5 +110,18 @@ class FakeLock:
             if self.lock_result == 1:
                 self.locked = True
             self._notify(encrypt(self._door_key, _reply(cmd, {9: self.lock_result})))
+        elif cmd == 0x05:
+            if self.otp_result == 1:
+                self.otp = plain[5:7].hex()
+            self._notify(
+                encrypt(
+                    self._door_key,
+                    _reply(cmd, {9: plain[5], 10: plain[6], 11: self.otp_result}),
+                )
+            )
+        elif cmd == 0x06:
+            if self.otp_result == 1:
+                self.otp = None
+            self._notify(encrypt(self._door_key, _reply(cmd, {9: self.otp_result})))
         elif cmd == 0x12:
             self.disconnect_received = True

@@ -47,5 +47,21 @@
         }
       }
     }
+  },
+  "services": {
+    "set_otp": {
+      "name": "Set one-time password",
+      "description": "Arm a one-time 4-digit keypad code on the lock. The code works once. Quote codes with leading zeros, for example \"0042\".",
+      "fields": {
+        "code": {
+          "name": "Code",
+          "description": "The 4-digit code."
+        }
+      }
+    },
+    "clear_otp": {
+      "name": "Clear one-time password",
+      "description": "Disarm the one-time keypad code."
+    }
   }
 }

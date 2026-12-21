@@ -10,7 +10,7 @@ from custom_components.keywe.errors import (
     KeyWeCommandError,
     KeyWeConnectionError,
 )
-from custom_components.keywe.protocol import CMD_DOOR_MODE
+from custom_components.keywe.protocol import CMD_DOOR_MODE, CMD_OTP_SET
 
 from .fake_lock import EKEY, MAC, FakeLock
 
@@ -116,3 +116,49 @@ async def test_connect_failure() -> None:
         pytest.raises(KeyWeConnectionError),
     ):
         await client.async_status(DEVICE)
+
+
+async def test_set_otp() -> None:
+    fake = FakeLock()
+    client, patcher = _client(fake)
+    with patcher:
+        await client.async_set_otp(DEVICE, "1234")
+    assert fake.otp == "1234"
+    assert CMD_OTP_SET in fake.commands
+    assert CMD_DOOR_MODE not in fake.commands
+    assert fake.disconnect_received
+    assert fake.disconnected
+
+
+async def test_clear_otp() -> None:
+    fake = FakeLock()
+    client, patcher = _client(fake)
+    with patcher:
+        await client.async_set_otp(DEVICE, "1234")
+        await client.async_clear_otp(DEVICE)
+    assert fake.otp is None
+
+
+async def test_set_otp_rejected() -> None:
+    fake = FakeLock()
+    fake.otp_result = 2
+    client, patcher = _client(fake)
+    with patcher, pytest.raises(KeyWeCommandError):
+        await client.async_set_otp(DEVICE, "1234")
+    assert fake.otp is None
+    assert fake.disconnected
+
+
+async def test_clear_otp_rejected() -> None:
+    fake = FakeLock()
+    fake.otp_result = 2
+    client, patcher = _client(fake)
+    with patcher, pytest.raises(KeyWeCommandError):
+        await client.async_clear_otp(DEVICE)
+
+
+async def test_set_otp_wrong_ekey() -> None:
+    fake = FakeLock()
+    client, patcher = _client(fake, ekey=b"\x00" * 6)
+    with patcher, pytest.raises(KeyWeAuthError):
+        await client.async_set_otp(DEVICE, "1234")
